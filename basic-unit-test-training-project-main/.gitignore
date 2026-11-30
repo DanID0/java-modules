@@ -1,0 +1,24 @@
+# Maven
+/target/
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+/out/
+
+# VS Code
+.vscode/
+
+# Generated reports and coverage
+/output/
+/coverage/
+*.log
+*.ic
+
+# Temporary test files
+temporary.csv
+
+# Operating system
+.DS_Store
+Thumbs.db
