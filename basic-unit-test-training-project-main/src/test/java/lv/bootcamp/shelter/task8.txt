@@ -1,0 +1,10 @@
+Task 8 — Coverage analysis
+
+Ran all tests with IntelliJ coverage. The model package had 3% branch coverage.
+
+Untested branches in Animal.equals():
+
+1. Comparison with null — testing could catch NullPointerException.
+2. Comparison with different ages — testing could catch incorrect equality.
+
+Both tests are useful because they could catch real bugs rather than just increase coverage.
