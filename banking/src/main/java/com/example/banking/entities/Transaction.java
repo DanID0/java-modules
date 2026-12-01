@@ -20,7 +20,6 @@ public class Transaction {
 
     public enum Type {
         DEPOSIT,
-        WITHDRAWAL,
-        TRANSFER
+        WITHDRAWAL
     }
 }
