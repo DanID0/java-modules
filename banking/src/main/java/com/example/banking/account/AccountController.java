@@ -3,7 +3,7 @@ package com.example.banking.account;
 import com.example.banking.account.dto.CreateAccountDTO;
 import com.example.banking.entities.Account;
 import com.example.banking.entities.Transaction;
-import com.example.banking.transfer.TransferService;
+import com.example.banking.transaction.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AccountController {
     private final AccountService accountService;
-    private final TransferService transferService;
+    private final TransactionService transactionService;
 
     @PostMapping
     public Account create(@Valid @RequestBody CreateAccountDTO dto) {
@@ -29,7 +29,7 @@ public class AccountController {
 
     @GetMapping("/{id}/transactions")
     public List<Transaction> findTransactions(@PathVariable("id") int id) {
-        return transferService.findTransactions(id);
+        return transactionService.findTransactions(id);
     }
 
 }

@@ -1,4 +1,4 @@
-package com.example.banking.transfer.dto;
+package com.example.banking.transaction.dto;
 
 
 import com.example.banking.entities.Transaction;
@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 @Getter
 @Setter
-public class CreateTransferDTO {
+public class CreateTransactionDTO {
 
     @NotNull
     private Integer accountId;

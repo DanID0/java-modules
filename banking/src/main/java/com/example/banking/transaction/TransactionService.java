@@ -1,9 +1,9 @@
-package com.example.banking.transfer;
+package com.example.banking.transaction;
 
 import com.example.banking.account.AccountService;
 import com.example.banking.entities.Account;
 import com.example.banking.entities.Transaction;
-import com.example.banking.transfer.dto.CreateTransferDTO;
+import com.example.banking.transaction.dto.CreateTransactionDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,12 +16,12 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class TransferService {
+public class TransactionService {
     private final AccountService accountService;
     private final List<Transaction> transactions = new ArrayList<>();
     private int nextId = 1;
 
-    public Transaction create(CreateTransferDTO dto) {
+    public Transaction create(CreateTransactionDTO dto) {
         int id = nextId++;
         Account account = accountService.findById(dto.getAccountId());
         if (dto.getType() == Transaction.Type.DEPOSIT) {
