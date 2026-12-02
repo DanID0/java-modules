@@ -1,10 +1,10 @@
 Task 8 — Coverage analysis
 
-Ran all tests with IntelliJ coverage. The model package had 3% branch coverage.
+Ran all tests with IntelliJ coverage.
 
-Untested branches in Animal.equals():
+Untested branches:
 
-1. Comparison with null — testing could catch NullPointerException.
-2. Comparison with different ages — testing could catch incorrect equality.
+1. AnimalSorter.sortByName(), line 31 — null input. Testing would verify that an empty list is returned.
+2. AnimalCsvParser, line 85 — empty CSV file. Testing would verify that no animals or skipped rows are reported.
 
-Both tests are useful because they could catch real bugs rather than just increase coverage.
+Both tests would be useful because they could detect incorrect handling of null or empty input.

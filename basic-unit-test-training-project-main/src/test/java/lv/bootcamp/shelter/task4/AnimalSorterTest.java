@@ -116,8 +116,6 @@ class AnimalSorterTest {
         assertThat(originallist)
                 .extracting(Animal::getName)
                 .containsExactly("Bella", "Luna", "Buddy", "Max");
-        // TODO: Call sorter.sortByIntakeDate with [buddy, luna, max, bella]
-        // TODO: Verify order by date: bella (Jan 5), luna (Jan 10), buddy (Jan 15), max (Jan 20)
     }
 
     // --- sortBySpeciesThenAgeDescending ---
@@ -130,8 +128,5 @@ class AnimalSorterTest {
         assertThat(originallist)
                 .extracting(Animal::getName)
                 .containsExactly("Luna", "Bella", "Max", "Buddy");
-        // TODO: Call sorter.sortBySpeciesThenAgeDescending with [buddy, luna, max, bella]
-        // TODO: Expected order: Cat group (Luna age 2, Bella age 1), Dog group (Max age 5, Buddy age 3)
-        // TODO: Verify with extracting(Animal::getName).containsExactly(...)
     }
 }
