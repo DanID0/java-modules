@@ -1,13 +1,12 @@
 package com.example.banking.transaction;
 
-import com.example.banking.entities.Transaction;
+
 import com.example.banking.transaction.dto.CreateTransactionDTO;
+import com.example.banking.transaction.dto.TransactionResponseDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/transaction")
@@ -16,7 +15,8 @@ public class TransactionController {
     private final TransactionService transactionService;
 
     @PostMapping
-    public Transaction create(@Valid @RequestBody CreateTransactionDTO dto) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public TransactionResponseDTO create(@Valid @RequestBody CreateTransactionDTO dto) {
         return transactionService.create(dto);
     }
 
