@@ -6,11 +6,10 @@ import com.example.banking.entities.Transaction;
 import com.example.banking.mappers.TransactionDTOMapper;
 import com.example.banking.transaction.dto.CreateTransactionDTO;
 import com.example.banking.transaction.dto.TransactionResponseDTO;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -18,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TransactionService {
@@ -26,28 +26,33 @@ public class TransactionService {
     private final TransactionDTOMapper transactionDTOMapper;
     private int nextId = 1;
 
-    public TransactionResponseDTO create(@Valid @RequestBody CreateTransactionDTO dto) {
+    public TransactionResponseDTO create(CreateTransactionDTO dto) {
 
         Account account = accountService.findById(dto.getAccountId());
         switch (dto.getType()) {
             case DEPOSIT -> deposit(account, dto.getAmount());
             case WITHDRAWAL -> withdraw(account, dto.getAmount());
-            default -> throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Unsupported transaction type"
-            );
+
+            default -> {
+                log.warn("Unsupported transaction type: {}", dto.getType());
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Unsupported transaction type"
+                );
+            }
         }
         int id = nextId++;
         Transaction transaction = new Transaction(id, account, dto.getType(), dto.getAmount(), LocalDateTime.now(), dto.getNote());
         transactions.add(transaction);
-
+        log.info("Transaction {} created with type {}", id, dto.getType());
         return transactionDTOMapper.toDTO(transaction);
 
     }
 
     private void validateAmount(BigDecimal amount) {
         if (amount == null || amount.signum() <= 0) {
+            log.warn("Amount must be positive: {}", amount);
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "You can't use negative numbers"
+                    HttpStatus.BAD_REQUEST, "Amount must be positive"
             );
         }
     }
@@ -60,6 +65,7 @@ public class TransactionService {
     public void withdraw(Account account, BigDecimal amount) {
         validateAmount(amount);
         if (account.getBalance().compareTo(amount) < 0) {
+            log.warn("Insufficient funds for account ID {}", account.getId());
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Insufficient Funds"
             );
