@@ -4,6 +4,8 @@ import lv.bootcamp.shelter.model.Animal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static org.mockito.Mockito.*;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -63,5 +65,35 @@ class AnimalReportWriterTest {
     void shouldWriteOldestPerSpecies() throws IOException {
         String content = generateReport();
         assertThat(content).contains("Dog: Max (age 5)");
+    }
+
+    @Test
+    @DisplayName("verifies the grouped report content using streams")
+    void shouldVerifyGroupedReportContentUsingStreams() throws IOException {
+        String content = generateReport();
+        List<String> speciesBreakdown = content.lines()
+                .filter(line -> line.contains(" total, "))
+                .toList();
+
+        assertThat(speciesBreakdown).containsExactly(
+                "Cat: 1 total, 1 vaccinated",
+                "Dog: 2 total, 1 vaccinated"
+        );
+    }
+
+    @Test
+    @DisplayName("verifies report writing and content using Mockito spy")
+    void shouldTestWithSpy() throws IOException {
+        AnimalReportWriter writerSpy = spy(new AnimalReportWriter());
+        Path output = Files.createTempFile("spy-test", ".txt");
+        try {
+            writerSpy.writeReport(animals, output);
+            verify(writerSpy, times(1)).writeReport(animals, output);
+            String content = Files.readString(output, StandardCharsets.UTF_8);
+            assertThat(content).contains("Total animals: 3");
+        } finally {
+            Files.deleteIfExists(output);
+        }
+
     }
 }
