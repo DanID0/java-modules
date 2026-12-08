@@ -3,6 +3,7 @@ package com.example.banking.account;
 import com.example.banking.account.dto.AccountResponseDTO;
 import com.example.banking.account.dto.CreateAccountDTO;
 import com.example.banking.entities.Transaction;
+import com.example.banking.exception.GlobalExceptionHandler;
 import com.example.banking.transaction.TransactionService;
 import com.example.banking.transaction.dto.TransactionResponseDTO;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,8 @@ class AccountControllerTest {
 
     private final MockMvc mvc = standaloneSetup(
             new AccountController(accountService, transactionService)
-    ).build();
+    ).setControllerAdvice(new GlobalExceptionHandler())
+            .build();
 
     private final AccountResponseDTO account = new AccountResponseDTO(
             1, "LV123456789", "John Smith", new BigDecimal("100")
@@ -63,10 +65,13 @@ class AccountControllerTest {
     @Test
     void shouldReturn404() throws Exception {
         when(accountService.findAccountResponse(999))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
-
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Account not found"
+                ));
         mvc.perform(get("/account/999"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Account not found"));
     }
 
     @Test
@@ -74,7 +79,9 @@ class AccountControllerTest {
         mvc.perform(post("/account")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body("")))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("ownerName: must not be blank"));
 
         verifyNoInteractions(accountService);
     }

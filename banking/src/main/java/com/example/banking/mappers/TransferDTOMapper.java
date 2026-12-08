@@ -2,7 +2,6 @@ package com.example.banking.mappers;
 
 
 import com.example.banking.entities.Transfer;
-import com.example.banking.transaction.dto.TransactionResponseDTO;
 import com.example.banking.transfer.dto.TransferResponseDTO;
 import org.springframework.stereotype.Component;
 

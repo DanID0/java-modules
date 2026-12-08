@@ -1,6 +1,7 @@
 package com.example.banking.transaction;
 
 import com.example.banking.entities.Transaction;
+import com.example.banking.exception.GlobalExceptionHandler;
 import com.example.banking.transaction.dto.CreateTransactionDTO;
 import com.example.banking.transaction.dto.TransactionResponseDTO;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,8 @@ class TransactionControllerTest {
 
     private final MockMvc mvc = standaloneSetup(
             new TransactionController(service)
-    ).build();
+    ).setControllerAdvice(new GlobalExceptionHandler())
+            .build();
 
     private String body(int amount, String type) {
         return """
@@ -53,7 +55,9 @@ class TransactionControllerTest {
         mvc.perform(post("/transaction")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(-10, "DEPOSIT")))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("amount: must be greater than 0"));
 
         verifyNoInteractions(service);
     }
@@ -61,11 +65,15 @@ class TransactionControllerTest {
     @Test
     void shouldReturn400WhenFundsAreInsufficient() throws Exception {
         when(service.create(any(CreateTransactionDTO.class)))
-                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST));
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Insufficient Funds"
+                ));
 
         mvc.perform(post("/transaction")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(500, "WITHDRAWAL")))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Insufficient Funds"));
     }
 }

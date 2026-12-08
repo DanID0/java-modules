@@ -2,7 +2,6 @@ package com.example.banking.transaction.dto;
 
 
 import com.example.banking.entities.Transaction;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Getter;

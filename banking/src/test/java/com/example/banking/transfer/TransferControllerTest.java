@@ -1,5 +1,6 @@
 package com.example.banking.transfer;
 
+import com.example.banking.exception.GlobalExceptionHandler;
 import com.example.banking.transfer.dto.CreateTransferDTO;
 import com.example.banking.transfer.dto.TransferResponseDTO;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,8 @@ class TransferControllerTest {
 
     private final MockMvc mvc = standaloneSetup(
             new TransferController(service)
-    ).build();
+
+    ).setControllerAdvice(new GlobalExceptionHandler()).build();
 
     private String body(int receiverId, int amount) {
         return """
@@ -53,7 +55,9 @@ class TransferControllerTest {
         mvc.perform(post("/transfer")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(2, -10)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("amount: must be greater than 0"));
 
         verifyNoInteractions(service);
     }
@@ -61,11 +65,16 @@ class TransferControllerTest {
     @Test
     void shouldRejectSameAccountTransfer() throws Exception {
         when(service.create(any(CreateTransferDTO.class)))
-                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST));
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Transfer between 2 of the same account is impossible"
+                ));
 
         mvc.perform(post("/transfer")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(1, 10)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message")
+                        .value("Transfer between 2 of the same account is impossible"));
     }
 }

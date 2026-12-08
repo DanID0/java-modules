@@ -1,6 +1,6 @@
 package com.example.banking.transfer;
 
-import com.example.banking.entities.Transfer;
+
 import com.example.banking.transfer.dto.CreateTransferDTO;
 import com.example.banking.transfer.dto.TransferResponseDTO;
 import jakarta.validation.Valid;

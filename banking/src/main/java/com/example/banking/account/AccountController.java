@@ -2,8 +2,6 @@ package com.example.banking.account;
 
 import com.example.banking.account.dto.AccountResponseDTO;
 import com.example.banking.account.dto.CreateAccountDTO;
-import com.example.banking.entities.Account;
-import com.example.banking.entities.Transaction;
 import com.example.banking.transaction.TransactionService;
 import com.example.banking.transaction.dto.TransactionResponseDTO;
 import jakarta.validation.Valid;
