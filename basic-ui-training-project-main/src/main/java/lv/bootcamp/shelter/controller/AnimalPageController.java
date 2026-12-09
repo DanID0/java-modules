@@ -52,4 +52,10 @@ public class AnimalPageController {
         return "redirect:/animals";
     }
 
+    @GetMapping("/login")
+    public String login() {
+        return "login-page";
+    }
+
+
 }

@@ -1,6 +1,7 @@
 package lv.bootcamp.shelter.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -44,7 +45,8 @@ public class AnimalApiController {
     @Operation(summary = "Find animal by ID", description = "Retrieves a single animal using its unique identifier.")
     @ApiResponse(responseCode = "200", description = "Animal found")
     @ApiResponse(responseCode = "404", description = "Animal not found")
-    public ResponseEntity<AnimalResponse> findById(@PathVariable Long id) {
+    public ResponseEntity<AnimalResponse> findById(@Parameter(description = "Unique identifier of the animal")
+                                                   @PathVariable Long id) {
         return animalService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -80,7 +82,8 @@ public class AnimalApiController {
     @ApiResponse(responseCode = "200", description = "Animal adopted successfully")
     @ApiResponse(responseCode = "404", description = "Animal not found")
     @ApiResponse(responseCode = "409", description = "Animal is already adopted")
-    public ResponseEntity<AnimalResponse> adopt(@PathVariable Long id) {
+    public ResponseEntity<AnimalResponse> adopt(@Parameter(description = "Unique identifier of the animal")
+                                                @PathVariable Long id) {
         return animalService.adopt(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

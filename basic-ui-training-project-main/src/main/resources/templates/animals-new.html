@@ -86,7 +86,9 @@
     <a href="/animals">All animals</a>
     <a href="/animals/new">Add animal</a>
     <a href="/swagger-ui/index.html">API Documentation</a>
-
+    <form method="post" style="display: inline;" th:action="@{/logout}">
+        <button type="submit">Log out</button>
+    </form>
 </nav>
 
 <main>
