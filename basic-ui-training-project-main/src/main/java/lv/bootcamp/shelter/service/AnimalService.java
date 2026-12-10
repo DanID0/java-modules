@@ -1,6 +1,7 @@
 package lv.bootcamp.shelter.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import lv.bootcamp.shelter.dto.AnimalCreateRequest;
 import lv.bootcamp.shelter.dto.AnimalResponse;
 import lv.bootcamp.shelter.form.AnimalForm;
@@ -20,6 +21,7 @@ import java.util.Optional;
  * Delegates data storage to AnimalRepository.
  * Lombok generates the constructor for AnimalRepository injection.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AnimalService {
@@ -34,6 +36,7 @@ public class AnimalService {
      * Returns all animals sorted by ID.
      */
     public List<AnimalResponse> findAll() {
+        log.debug("Retrieving all animals..");
         return animalRepository.findAll().stream()
                 .map(this::toResponse)
                 .toList();
@@ -43,6 +46,7 @@ public class AnimalService {
      * Returns a single animal by ID, or empty if not found.
      */
     public Optional<AnimalResponse> findById(Long id) {
+        log.debug("Searching for an animal by ID: {}", id);
         return animalRepository.findById(id).map(this::toResponse);
     }
 
@@ -52,6 +56,7 @@ public class AnimalService {
      * unlike {@code POST /api/animals}, calling this repeatedly does not create data.
      */
     public List<AnimalResponse> findAdopted() {
+        log.debug("Retrieving adopted animals");
         return animalRepository.findAll().stream()
                 .filter(animal -> animal.getStatus() == AnimalStatus.ADOPTED)
                 .map(this::toResponse)
@@ -61,30 +66,30 @@ public class AnimalService {
     /**
      * Creates a new animal with status AVAILABLE and persists it.
      */
-        public AnimalResponse create(AnimalCreateRequest request) {
+    public AnimalResponse create(AnimalCreateRequest request) {
         return createAnimal(
-            request.name(),
-            request.type(),
-            request.breed(),
-            request.age(),
-            request.description(),
-            request.imageUrl()
+                request.name(),
+                request.type(),
+                request.breed(),
+                request.age(),
+                request.description(),
+                request.imageUrl()
         );
-        }
+    }
 
-        /**
-         * Creates a new animal from the server-rendered page form.
-         */
-        public AnimalResponse createFromForm(AnimalForm form) {
+    /**
+     * Creates a new animal from the server-rendered page form.
+     */
+    public AnimalResponse createFromForm(AnimalForm form) {
         return createAnimal(
-            form.name(),
-            form.type(),
-            form.breed(),
-            form.age(),
-            form.description(),
-            form.imageUrl()
+                form.name(),
+                form.type(),
+                form.breed(),
+                form.age(),
+                form.description(),
+                form.imageUrl()
         );
-        }
+    }
 
     private AnimalResponse createAnimal(
             String name,
@@ -93,34 +98,40 @@ public class AnimalService {
             Integer age,
             String description,
             String imageUrl
-        ) {
+    ) {
         long id = animalRepository.nextId();
         Animal animal = new Animal(
                 id,
-            name,
-            type,
-            breed,
-            age,
-            description,
+                name,
+                type,
+                breed,
+                age,
+                description,
                 AnimalStatus.AVAILABLE,
                 resolveImageUrl(imageUrl, type),
                 null
         );
-        return toResponse(animalRepository.save(animal));
+        AnimalResponse response = toResponse(animalRepository.save(animal));
+        log.info("Animal {} created successfully", id);
+        return response;
     }
 
     /**
      * Marks an animal as adopted by the given user.
+     *
      * @throws IllegalStateException if the animal is already adopted
      */
     public Optional<AnimalResponse> adopt(Long id) {
         return animalRepository.findById(id).map(animal -> {
             if (animal.getStatus() == AnimalStatus.ADOPTED) {
+                log.warn("Animal with id: {} is already adopted", id);
                 throw new IllegalStateException("Animal %d is already adopted".formatted(id));
             }
             animal.setStatus(AnimalStatus.ADOPTED);
             animal.setAdoptionDetails(new AdoptionDetails(LocalDate.now()));
-            return toResponse(animalRepository.save(animal));
+            AnimalResponse response = toResponse(animalRepository.save(animal));
+            log.info("Animal with id: {} adopted successfully", id);
+            return response;
         });
     }
 
