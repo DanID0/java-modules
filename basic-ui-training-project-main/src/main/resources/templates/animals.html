@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Shelter Animals</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 860px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        h1 {
+            border-bottom: 2px solid #333;
+            padding-bottom: 0.4rem;
+        }
+
+        h2 {
+            margin-top: 2rem;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        li img {
+            width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .info {
+            flex: 1;
+        }
+
+        .status-available {
+            color: green;
+            font-weight: bold;
+        }
+
+        .status-adopted {
+            color: #999;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Shelter Animals</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/animals">All animals</a>
+        <a href="/animals/new">Add animal</a>
+        <a href="/swagger-ui/index.html">API Documentation</a>
+        <form method="post" style="display: inline;" th:action="@{/logout}">
+            <button type="submit">Log out</button>
+        </form>
+    </nav>
+    <section aria-label="Animal list">
+        <ul>
+            <li th:each="animal : ${animals}">
+                <img th:alt="${animal.name}" th:src="${animal.imageUrl}"/>
+                <div class="info">
+                    <span th:text="${animal.name}"></span>
+                    <span th:text="${animal.type}"></span>
+                    <span th:text="${animal.breed}"></span>
+                    <span th:text="${animal.age}"></span>
+                    <span th:text="${animal.description}"></span>
+                    <span th:text="${animal.status}"></span>
+                </div>
+
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>
