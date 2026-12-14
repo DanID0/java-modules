@@ -74,6 +74,21 @@ class AnimalApiControllerTest {
     }
 
     @Test
+    void shouldRejectMissingAnimalType() throws Exception {
+        mockMvc.perform(post("/api/animals")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name": "Maksym",
+                                    "age": 5
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(animalService);
+    }
+
+    @Test
     void shouldReturnAdoptedAnimals() throws Exception {
         when(animalService.findAdopted())
                 .thenReturn(List.of(adoptedAnimal()));

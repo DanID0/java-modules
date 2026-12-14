@@ -105,7 +105,7 @@
             <option value="DOG">Dog</option>
             <option value="OTHER">Other</option>
         </select>
-
+        <p class="redmsg" th:errors="*{type}"></p>
         <label for="breed">Breed</label>
         <input id="breed" placeholder="e.g. Siamese" th:field="*{breed}" type="text">
 

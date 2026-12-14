@@ -37,6 +37,10 @@ public class AnimalApiController {
     @GetMapping
     @Operation(summary = "List all animals", description = "Returns all registered shelter animals, regardless of adoption status.")
     @ApiResponse(responseCode = "200", description = "Animals retrieved successfully")
+    @ApiResponse(
+            responseCode = "302",
+            description = "Unauthenticated - redirected to login page"
+    )
     public List<AnimalResponse> findAll() {
         return animalService.findAll();
     }
@@ -44,6 +48,10 @@ public class AnimalApiController {
     @GetMapping("/{id}")
     @Operation(summary = "Find animal by ID", description = "Retrieves a single animal using its unique identifier.")
     @ApiResponse(responseCode = "200", description = "Animal found")
+    @ApiResponse(
+            responseCode = "302",
+            description = "Unauthenticated - redirected to login page"
+    )
     @ApiResponse(responseCode = "404", description = "Animal not found")
     public ResponseEntity<AnimalResponse> findById(@Parameter(description = "Unique identifier of the animal")
                                                    @PathVariable Long id) {
@@ -58,6 +66,10 @@ public class AnimalApiController {
     @GetMapping("/adopted")
     @Operation(summary = "List adopted animals", description = "Returns only animals with an adopted status.")
     @ApiResponse(responseCode = "200", description = "Adopted animals retrieved successfully")
+    @ApiResponse(
+            responseCode = "302",
+            description = "Unauthenticated - redirected to login page"
+    )
     public List<AnimalResponse> findAdopted() {
         return animalService.findAdopted();
     }
@@ -69,6 +81,14 @@ public class AnimalApiController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create an animal", description = "Registers a new animal using the provided details.")
     @ApiResponse(responseCode = "201", description = "Animal created successfully")
+    @ApiResponse(
+            responseCode = "302",
+            description = "Unauthenticated - redirected to login page"
+    )
+    @ApiResponse(
+            responseCode = "403",
+            description = "Forbidden - missing or invalid CSRF token"
+    )
     @ApiResponse(responseCode = "400", description = "Invalid request data")
     public AnimalResponse create(@RequestBody @Valid AnimalCreateRequest request) {
         return animalService.create(request);
@@ -80,6 +100,14 @@ public class AnimalApiController {
     @PostMapping("/{id}/adopt")
     @Operation(summary = "Adopt an animal", description = "Changes the specified animal's status to adopted.")
     @ApiResponse(responseCode = "200", description = "Animal adopted successfully")
+    @ApiResponse(
+            responseCode = "302",
+            description = "Unauthenticated - redirected to login page"
+    )
+    @ApiResponse(
+            responseCode = "403",
+            description = "Forbidden - missing or invalid CSRF token"
+    )
     @ApiResponse(responseCode = "404", description = "Animal not found")
     @ApiResponse(responseCode = "409", description = "Animal is already adopted")
     public ResponseEntity<AnimalResponse> adopt(@Parameter(description = "Unique identifier of the animal")

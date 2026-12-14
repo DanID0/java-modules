@@ -112,6 +112,19 @@ class AnimalPageControllerTest {
     }
 
     @Test
+    void shouldReturnValidationErrorWhenTypeIsMissing() throws Exception {
+        mockMvc.perform(post("/animals")
+                        .param("name", "Maksym")
+                        .param("type", "")
+                        .param("age", "5"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("animals-new"))
+                .andExpect(model().attributeHasFieldErrors("form", "type"));
+
+        verifyNoInteractions(animalService);
+    }
+
+    @Test
     void shouldReturnLoginPage() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
