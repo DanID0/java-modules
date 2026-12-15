@@ -17,7 +17,7 @@ where age > 20;
 
 
 -- TODO 4:
-select students.name, students.email, students.age, courses.course_name as course_name
+select students.name, students.email, students.age, courses.course_name
 from students
          join courses on students.course_id = courses.course_id;
 
@@ -35,7 +35,7 @@ set age = 32
 where id = 1;
 
 
-select students.age, students.name, students.email as email
+select students.age, students.name, students.email
 from students
 where id = 1;
 -- Update the first student's age.
@@ -48,7 +48,7 @@ update students
 set course_id = 3
 where id = 2;
 
-select students.name, students.email, students.course_id, courses.course_name as course_name
+select students.name, students.email, students.course_id, courses.course_name
 from students
          join courses on students.course_id = courses.course_id
 where id = 2;
@@ -66,7 +66,7 @@ where students.id = 5;
 
 
 -- TODO 9:
-select students.id, students.name, students.email, students.age, courses.course_name as course_name
+select students.id, students.name, students.email, students.age, courses.course_name
 from students
          join courses on students.course_id = courses.course_id
 order by students.id;
